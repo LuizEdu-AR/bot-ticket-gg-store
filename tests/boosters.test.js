@@ -1,0 +1,8 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const {createBoosters}=require('../src/modules/boosters');const {cfg}=require('../src/config');
+function fixture(active,has){const role=cfg.boosterRole;const changes=[];const logs=[];const cache=new Map(has?[[role,{}]]:[]);const member={id:'1',user:{bot:false},premiumSinceTimestamp:active?123:null,roles:{cache,add:async id=>{changes.push('add');cache.set(id,{});},remove:async id=>{changes.push('remove');cache.delete(id);}}};const guild={roles:{cache:new Map([[role,{}]]),fetch:async()=>({})},members:{fetch:async opts=>opts?member:new Map([['1',member]])}};member.guild=guild;const bot=createBoosters({channels:{fetch:async()=>({guild})}},async(...args)=>logs.push(args));return {bot,guild,member,changes,logs};}
+test('impulso atribui cargo uma vez mesmo com chamadas concorrentes',async()=>{const f=fixture(true,false);await Promise.all([f.bot.sync(f.guild,'1'),f.bot.sync(f.guild,'1')]);assert.deepEqual(f.changes,['add']);assert.equal(f.logs.length,1);});
+test('fim do impulso remove apenas cargo personalizado',async()=>{const f=fixture(false,true);await f.bot.updated({...f.member,premiumSinceTimestamp:123},f.member);assert.deepEqual(f.changes,['remove']);});
+test('sincronização inicial recupera impulso offline',async()=>{const f=fixture(true,false);await f.bot.scan();assert.deepEqual(f.changes,['add']);});
+test('sincronização remove cargo desatualizado',async()=>{const f=fixture(false,true);await f.bot.scan();assert.deepEqual(f.changes,['remove']);});
+test('estado correto não gera alteração',async()=>{for(const active of [true,false]){const f=fixture(active,active);await f.bot.sync(f.guild,'1');assert.deepEqual(f.changes,[]);}});

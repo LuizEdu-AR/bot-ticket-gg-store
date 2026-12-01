@@ -242,3 +242,7 @@ As releases acima correspondem ao histórico de atualizações; o campo `version
 ### V1.3.1 — Inicialização protegida
 
 Extraia atualizações preservando os caminhos relativos (nunca copie arquivos `index.js` individualmente para uma única pasta). Execute `npm test` antes do envio. Envie as pastas `src`, `scripts` e `tests` e os arquivos `package.json` e `ecosystem.config.js`. No servidor, execute `npm install --package-lock-only --ignore-scripts`, `npm test` e, somente se aprovados, `pm2 startOrRestart ecosystem.config.js --only gg-store-bot`. Confira os logs e a conexão no Discord antes de `pm2 save`. O PM2 utiliza `scripts/start-checked.js`, que valida a estrutura antes de carregar `src/bootstrap.js`. O teste de regressão simula a troca do arquivo principal pelo arquivo de configuração. Não substitua `.env` nem `credentials/`.
+
+## Booster GG (v1.4.0)
+
+Sincroniza o cargo `1252243021936853057` com o impulso ativo (`premiumSinceTimestamp`), em eventos de membro, na inicialização e a cada cinco minutos. Requer Server Members Intent e Gerenciar cargos, com o cargo do bot acima do Booster GG. Não altera o cargo gerenciado pelo Discord. Registra alterações nos logs administrativos.
